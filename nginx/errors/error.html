@@ -267,10 +267,21 @@
             const title = renderedStatus ? rendered.title : fallbackTitle;
             const message = renderedStatus ? rendered.message : fallbackMessage.replace('{domain}', domain);
             const retryable = renderedStatus ? rendered.retryable : [408, 429, 500, 502, 503, 504].includes(code);
+            const retryCookieName = 'hanasand_error_retries';
+            const retryCookie = document.cookie.split(';').map(value => value.trim()).find(value => value.startsWith(`${retryCookieName}=`));
+            const savedRetries = retryCookie ? Number(retryCookie.slice(retryCookieName.length + 1)) : NaN;
             const requestedRetries = Number(params.get('retries'));
-            const retries = Number.isFinite(requestedRetries)
-                ? Math.max(0, Math.min(Math.floor(requestedRetries), maxRetries))
-                : 0;
+            const validRetries = value => Number.isInteger(value) && value >= 0 && value <= maxRetries;
+            const retries = validRetries(savedRetries)
+                ? savedRetries
+                : validRetries(requestedRetries) ? requestedRetries : 0;
+            const storeRetries = value => { document.cookie = `${retryCookieName}=${value}; Max-Age=600; Path=/; SameSite=Lax; Secure`; };
+            if (params.has('retries')) {
+                storeRetries(retries);
+                params.delete('retries');
+                const cleanSearch = params.toString();
+                window.history.replaceState(window.history.state, '', `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`);
+            }
             const homeLink = document.getElementById('home-link');
             const retryLink = document.getElementById('retry-link');
             const retryMessage = document.getElementById('retry-message');
@@ -283,8 +294,16 @@
             document.getElementById('domain').textContent = domain === 'hanasand.com' ? 'Hanasand' : domain;
             document.querySelector('#request-id span').textContent = rendered.requestId;
             homeLink.href = renderedStatus ? rendered.homeUrl : `https://${domain}`;
-            retryUrl.searchParams.set('retries', String(retries + 1));
+            retryUrl.searchParams.delete('retries');
             retryLink.href = retryUrl.toString();
+            const retryNow = () => {
+                storeRetries(Math.min(retries + 1, maxRetries));
+                window.location.assign(retryUrl.toString());
+            };
+            retryLink.addEventListener('click', event => {
+                event.preventDefault();
+                retryNow();
+            });
             document.getElementById('year').textContent = new Date().getFullYear();
 
             if (retryable && retries < maxRetries) {
@@ -296,7 +315,7 @@
                     if (secondsLeft === 0) {
                         window.clearInterval(countdown);
                         retryMessage.textContent = 'Retrying now…';
-                        window.location.assign(retryLink.href);
+                        retryNow();
                         return;
                     }
                     retryMessage.textContent = `Retrying in ${secondsLeft}s. Attempt ${retries + 1} of ${maxRetries}.`;
@@ -306,6 +325,7 @@
             } else if (retryable) {
                 retryMessage.textContent = 'Automatic retries stopped. Try again later.';
             } else {
+                document.cookie = `${retryCookieName}=; Max-Age=0; Path=/; SameSite=Lax; Secure`;
                 retryMessage.remove();
             }
         </script>
