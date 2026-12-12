@@ -89,6 +89,9 @@ the requested hostname. OVH has no local application frontend or API ports.
 Requests sent directly to `128.39.142.218` redirect to the canonical Hanasand URL
 while preserving the path and query. HTTPS uses a separate Let's Encrypt IP
 certificate because the domain certificate does not identify the numeric address.
+Requests to `hanasand.com/status` and its subpaths redirect to
+`status.hanasand.com`; the `/status` prefix is stripped and query strings are
+preserved. The standalone monitoring application serves the destination.
 IP certificates use the `shortlived` profile and expire after six days. Inspur's
 certificate renewal job runs twice daily for the IP certificate and both domain
 certificates. It reloads OpenResty after a successful renewal and copies domain
