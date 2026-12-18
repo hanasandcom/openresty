@@ -15,7 +15,7 @@ OpenResty is the reverse proxy and network gateway for Hanasand services. It rou
 
 ## VM routing
 
-VMs are reachable at `<vm-name>.hanasand.com`; owners can publish HTTP, TLS, or Minecraft Java services under their own hostnames. OpenResty refreshes the published route list from the Hanasand API every five seconds. Port 443 also carries VM TLS and SSH traffic, while arbitrary TCP and UDP services require explicit port routes.
+VMs are reachable at `<vm-name>.hanasand.com`; owners can publish services under their own hostnames. OpenResty refreshes the published route list from the Hanasand API every five seconds. Port 443 also carries VM TLS and SSH traffic, while arbitrary TCP and UDP services require explicit port routes.
 
 VM route sync requires the same private `VM_PORT_ROUTE_TOKEN` in the Hanasand API and this repository’s `.env`.
 
