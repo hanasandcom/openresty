@@ -6,7 +6,7 @@ OpenResty is the reverse proxy and network gateway for Hanasand services. It rou
 
 - `hanasand.com` serves the main Hanasand website and application API.
 - `identity.hanasand.com` serves Identity sign-in, account, and application-selection pages and API.
-- `ti.hanasand.com` serves the standalone Threat Intelligence application and API.
+- `ti.hanasand.com/api` serves the Threat Intelligence API; browser pages redirect to the matching route on `hanasand.com`.
 - `browsers.hanasand.com` provides the Browser API for browser sessions, streams, and WebSockets.
 - `scanner.hanasand.com` provides the Scanner API and health check.
 - `status.hanasand.com` serves the service status dashboard.
