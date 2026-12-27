@@ -2,7 +2,11 @@ local http = require "resty.http"
 local json = require "cjson.safe"
 local targets = ngx.shared.vm_route_targets
 local mcTargets = ngx.shared.vm_mc_route_targets
-local apiUrl = os.getenv("VM_PORT_ROUTES_API_URL") or "http://127.0.0.1:8080/api/vms/internal/public-ports"
+local apiUrl = os.getenv("VM_PORT_ROUTES_API_URL")
+-- A graceful reload inherits the previous container's loopback default.
+if not apiUrl or apiUrl == "http://127.0.0.1:8080/api/vms/internal/public-ports" then
+    apiUrl = "http://127.0.0.1:3001/api/vms/internal/public-ports"
+end
 local syncToken = os.getenv("VM_PORT_ROUTE_TOKEN") or ""
 local mcApiUrl = os.getenv("VM_MINECRAFT_ROUTER_API_URL") or "http://127.0.0.1:25567"
 local resolver = require "vm_route_resolver"

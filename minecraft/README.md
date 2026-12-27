@@ -73,7 +73,7 @@ python3 minecraft/setup_dns.py --apply
 
 Set `VM_PORT_ROUTES_API_URL` and `VM_PORT_ROUTE_TOKEN` in the private OpenResty
 `.env`. Set the same route token in the Hanasand API environment. The VM and
-service route list is read from the API on `127.0.0.1:8080` every five seconds.
+service route list is read from the API on `127.0.0.1:3001` every five seconds.
 The mc-router route API is exposed only on host loopback port `25567` for
 OpenResty to reconcile Minecraft routes from that list.
 

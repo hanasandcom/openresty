@@ -24,8 +24,8 @@ class BrowserRoutesTest(unittest.TestCase):
 
     def test_browser_host_keeps_api_and_redirects_website_paths_to_443(self):
         browser = server_for("browsers.hanasand.com")
-        self.assertRegex(browser, r"location\s*=\s*/api\s*\{[^}]*proxy_pass http://127\.0\.0\.1:14185/api;")
-        self.assertRegex(browser, r"location\s+\^~\s+/api/\s*\{[^}]*proxy_pass http://127\.0\.0\.1:14185;")
+        self.assertRegex(browser, r"location\s*=\s*/api\s*\{[^}]*proxy_pass http://127\.0\.0\.1:14101/api;")
+        self.assertRegex(browser, r"location\s+\^~\s+/api/\s*\{[^}]*proxy_pass http://127\.0\.0\.1:14101;")
         self.assertIn("return 301 https://hanasand.com/sandbox;", browser)
         self.assertIn("return 301 https://hanasand.com/login;", browser)
         self.assertNotRegex(browser, r"return\s+\d+\s+[^;]*:8443")
@@ -37,7 +37,7 @@ class BrowserRoutesTest(unittest.TestCase):
     def test_scanner_api_host_routes_to_its_own_loopback_service(self):
         scanner = server_for("scanner.hanasand.com", "scanner.hanasand.com")
         self.assertIn("location ^~ /api/ {", scanner)
-        self.assertIn("proxy_pass http://127.0.0.1:21200;", scanner)
+        self.assertIn("proxy_pass http://127.0.0.1:21201;", scanner)
         self.assertIn("location = /health {", scanner)
         self.assertNotIn("return 301 https://hanasand.com", scanner)
 
