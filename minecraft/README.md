@@ -46,7 +46,7 @@ wildcard HTTPS at the gateway and proxy HTTP to the configured guest port.
   with the pinned 0.3 build whose native optimization is optional on Java 21.
 
 Worlds, `.env` files, RCON passwords, and DNS credentials remain on the server
-and must never be committed. Old game ports 5000, 5001, and 25565 bind only to
+and must never be committed. Old game ports 5001, 5100, and 25565 bind only to
 loopback; they no longer need public firewall rules. Website ports are separate.
 The firewall must pass ordinary TCP on 443, rather than enforce HTTPS-only traffic.
 
