@@ -22,7 +22,7 @@ VM route sync requires the same private `VM_PORT_ROUTE_TOKEN` in the Hanasand AP
 ## Inspur host ports
 
 Each allocation covers 100 consecutive host ports. The table covers 2100–28999.
-Adjacent free blocks are grouped. For example, 3100–3199 is one free block.
+Assign new applications the lowest free block starting at 3000. The next available block is 6100–6199.
 A port inside an assigned block stays with its owner even when no process listens on it.
 
 The inventory includes host TCP and UDP listeners, OpenResty targets, and known release,
@@ -42,17 +42,37 @@ The registry records assignments and does not enforce them in the kernel.
 | 2700–2899 | **Free** | 2 blocks |
 | 2900–2999 | Mail IMAPS | 2993 |
 | 3000–3099 | Website | 3000 frontend, 3001 API, 3002 PostgreSQL, 3003–3095 frontend releases, 3096 API bridge, 3097 candidate API, 3098 live profile, 3099 candidate frontend |
-| 3100–3199 | **Free** | 1 block |
+| 3100–3199 | Mail | 3100 UI, 3101 API, 3103 alternate API, 3121 UI candidate, 3181 Stalwart |
 | 3200–3299 | Website staging | 3200 frontend, 3201 API |
 | 3300–3399 | VM staging | 3388 frontend, 3390 console |
 | 3400–3499 | TURN | 3478 |
-| 3500–4099 | **Free** | 6 blocks |
+| 3500–3599 | Fastify sandbox | 3501 API, 3502 PostgreSQL |
+| 3600–3699 | Status | 3600 production, 3681 staging |
+| 3700–3799 | Identity | 3700 web, 3701 API, 3703 secondary API, 3704 secondary web |
+| 3800–3899 | Browser API | 3801 |
+| 3900–3999 | Forgejo | 3900 web and API, 3902 PostgreSQL |
+| 4000–4099 | CDN | 4001 combined API and web, 4002 PostgreSQL, 4051 staging |
 | 4100–4199 | Mail ManageSieve | 4191 |
-| 4200–4999 | **Free** | 8 blocks |
+| 4200–4299 | Internal | 4201 |
+| 4300–4399 | GeoIP | 4301 |
+| 4400–4499 | Logs | 4400 legacy, 4401 API, 4403 migration, 4404–4405 workers, 4406 alternate API |
+| 4500–4599 | Threat Intelligence API | 4501 |
+| 4600–4699 | TI scraper | 4601 |
+| 4700–4799 | Parser | 4701 |
+| 4800–4899 | AI API | 4801 |
+| 4900–4999 | Support | 4901 |
 | 5000–5099 | Minecraft backends | 5000 Cobbleverse, 5001 Create. Keep the existing 67.hanasand.com route on 5000. |
-| 5100–5299 | **Free** | 2 blocks |
+| 5100–5199 | Scanner | 5101 |
+| 5200–5299 | Game API | 5201 |
 | 5300–5399 | TURN over TLS | 5348 |
-| 5400–6899 | **Free** | 15 blocks |
+| 5400–5499 | PgBouncer | 5402 host, 18505 private Docker network |
+| 5500–5599 | Inference servers | 5501 and 5503–5509 model lanes |
+| 5600–5699 | AI model clients | 5601 production, 5603 staging |
+| 5700–5799 | Greenbone | 5700 HTTPS, 5701 management |
+| 5800–5899 | OVH metrics tunnel | 5801 local metrics |
+| 5900–5999 | Logs staging | 5901 API, 5904 worker |
+| 6000–6099 | Mail relay health | 6001 Inspur |
+| 6100–6899 | **Free** | 8 blocks |
 | 6900–6999 | Name Pending website | 6969 |
 | 7000–8099 | **Free** | 11 blocks |
 | 8100–8199 | Name Pending game server | 8100 |
@@ -61,63 +81,24 @@ The registry records assignments and does not enforce them in the kernel.
 | 8400–8499 | OpenResty ingress | 8443 HTTPS, 8444 HTTP |
 | 8500–8599 | **Free** | 1 block |
 | 8600–8699 | IDK | 8600 UI, 8601 API (configured, no active listener observed) |
-| 8700–9899 | **Free** | 12 blocks |
-| 9900–9999 | Logs | 9900 legacy, 9901 API, 9903 migration, 9904–9905 workers, 9906 alternate API |
-| 10000–10099 | Mail | 10000 UI, 10001 API, 10003 alternate API, 10021 UI candidate, 10081 Stalwart |
-| 10100–10999 | **Free** | 9 blocks |
-| 11000–11099 | Fastify sandbox | 11001 API, 11002 PostgreSQL |
-| 11100–12099 | **Free** | 10 blocks |
-| 12100–12199 | Status | 12100 production, 12181 staging |
-| 12200–13099 | **Free** | 9 blocks |
-| 13100–13199 | Identity | 13100 web, 13101 API, 13103 secondary API, 13104 secondary web |
-| 13200–14099 | **Free** | 9 blocks |
-| 14100–14199 | Browser API | 14101 |
-| 14200–14999 | **Free** | 8 blocks |
-| 15000–15099 | Forgejo | 15000 web and API, 15002 PostgreSQL |
-| 15100–15399 | **Free** | 3 blocks |
-| 15400–15499 | Forgejo standby | 15432 standby bridge and 15433 replication tunnel on OVH |
-| 15500–16499 | **Free** | 10 blocks |
-| 16500–16599 | CDN | 16501 combined API and web, 16502 PostgreSQL, 16551 staging |
-| 16600–17199 | **Free** | 6 blocks |
-| 17200–17299 | Internal | 17201 |
-| 17300–17999 | **Free** | 7 blocks |
-| 18000–18099 | Inference servers | 18081–18088 model lanes |
-| 18100–18199 | AI model clients | 18182 production, 18183 staging |
-| 18200–18299 | **Free** | 1 block |
-| 18300–18399 | GeoIP | 18301 |
-| 18400–18499 | OVH proxy tunnel | 18422 SSH, 18443 HTTPS |
-| 18500–18599 | PgBouncer | 18505 |
-| 18600–18699 | Threat Intelligence API | 18601 |
-| 18700–18799 | TI scraper | 18701 |
-| 18800–18899 | Parser | 18801 |
-| 18900–19099 | **Free** | 2 blocks |
-| 19100–19199 | AI API | 19101. Exclude Minecraft Bedrock’s fixed TCP and UDP port 19132. |
-| 19200–19299 | Mail relay health | 19261 Inspur, 19262 OVH |
-| 19300–19399 | Greenbone management | 19392 |
-| 19400–19499 | Greenbone HTTPS | 19443 |
-| 19500–19899 | **Free** | 4 blocks |
-| 19900–19999 | Host monitoring tunnel | 19901, 19911 |
-| 20000–20099 | **Free** | 1 block |
-| 20100–20199 | Support | 20101 |
-| 20200–21199 | **Free** | 10 blocks |
-| 21200–21299 | Scanner | 21201 |
-| 21300–22399 | **Free** | 11 blocks |
+| 8700–19099 | **Free** | 104 blocks |
+| 19100–19199 | Minecraft Bedrock | 19132 TCP and UDP |
+| 19200–22399 | **Free** | 32 blocks |
 | 22400–22499 | OpenResty SSH and Git over TLS | 22443, 22444 |
-| 22500–23099 | **Free** | 6 blocks |
-| 23100–23199 | Game API | 23101 |
-| 23200–24399 | **Free** | 12 blocks |
+| 22500–24399 | **Free** | 19 blocks |
 | 24400–24499 | OpenResty VM TLS | 24444 |
 | 24500–25499 | **Free** | 10 blocks |
 | 25500–25599 | Minecraft routing | 25565–25567 |
-| 25600–27999 | **Free** | 24 blocks |
-| 28000–28099 | Logs staging API | 28090 |
-| 28100–28899 | **Free** | 8 blocks |
-| 28900–28999 | Logs staging worker | 28999 |
+| 25600–28999 | **Free** | 34 blocks |
+
+OVH-only bindings do not reserve Inspur blocks. These include the standby database
+bridge and replication tunnel (15432–15433), relay health (19262), host metrics (19901)
+and the reverse Mail API tunnel (19911). Preserve fixed protocol and ingress ports.
 
 Within each application block, reserve `00` for the frontend, `01` for its API and
 `02` for PostgreSQL. Leave absent roles reserved. Keep private container ports internal.
 The table lists fixed protocol ports, infrastructure and alternate release slots separately.
-There are 220 unassigned blocks in the interval above.
+There are 223 unassigned blocks in the interval above.
 
 Website frontend releases select an available port from 3003–3095. A full deployment
 uses 3099 and 3097. Check active upstreams before reusing a slot. The API-only

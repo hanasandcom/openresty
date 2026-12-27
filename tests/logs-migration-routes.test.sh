@@ -31,7 +31,7 @@ while IFS= read -r path; do
     fi
     printf '%s\n' "$block" | grep -Fqx "        client_max_body_size $size;"
     printf '%s\n' "$block" | grep -Fqx '        limit_except POST OPTIONS { deny all; }'
-    printf '%s\n' "$block" | grep -Fqx "        proxy_pass http://127.0.0.1:9906$path;"
+    printf '%s\n' "$block" | grep -Fqx "        proxy_pass http://127.0.0.1:4406$path;"
     printf '%s\n' "$block" | grep -Fqx "        include snippets/$headers.conf;"
     printf '%s\n' "$block" | grep -Fqx '    }'
 done <<EOF
@@ -40,7 +40,7 @@ EOF
 
 for path in /api/ingest /api/organizations/sync /api/health /api/organizations; do
     test "$(grep -Fxc "    location = $path {" "$conf")" = 1
-    test "$(grep -Fxc "        proxy_pass http://127.0.0.1:9906$path;" "$conf")" = 1
+    test "$(grep -Fxc "        proxy_pass http://127.0.0.1:4406$path;" "$conf")" = 1
 done
 awk '/location = \/api\/ingest \{/,/^    \}/' "$conf" | grep -Fqx '        limit_except POST OPTIONS { deny all; }'
 awk '/location = \/api\/organizations\/sync \{/,/^    \}/' "$conf" | grep -Fqx '        limit_except POST OPTIONS { deny all; }'
@@ -72,7 +72,7 @@ while IFS= read -r path; do
         if test "$path" != /api/logs/tuning/refresh; then echo "Expected GET and OPTIONS access for $path." >&2; exit 1; fi
         printf '%s\n' "$block" | grep -Fqx '        limit_except POST OPTIONS { deny all; }'
     }
-    printf '%s\n' "$block" | grep -Fqx "        proxy_pass http://127.0.0.1:9906$path;"
+    printf '%s\n' "$block" | grep -Fqx "        proxy_pass http://127.0.0.1:4406$path;"
     printf '%s\n' "$block" | grep -Fqx '        include snippets/proxy-headers.conf;'
 done <<EOF
 $customer_routes
@@ -80,10 +80,10 @@ EOF
 
 grep -Fqx '    location ~ ^/api/rules/([^/]+)/hits$ {' "$conf"
 grep -Fqx '        limit_except GET OPTIONS { deny all; }' "$conf"
-grep -Fqx '        proxy_pass http://127.0.0.1:9906/api/rules/$1/hits;' "$conf"
+grep -Fqx '        proxy_pass http://127.0.0.1:4406/api/rules/$1/hits;' "$conf"
 grep -Fqx '    location ~ ^/api/rules/([^/]+)/storage-estimate$ {' "$conf"
 grep -Fqx '        limit_except GET OPTIONS { deny all; }' "$conf"
-grep -Fqx '        proxy_pass http://127.0.0.1:9906/api/rules/$1/storage-estimate;' "$conf"
+grep -Fqx '        proxy_pass http://127.0.0.1:4406/api/rules/$1/storage-estimate;' "$conf"
 
 grep -Fqx '    location / {' "$conf"
 grep -Fqx '        return 404;' "$conf"

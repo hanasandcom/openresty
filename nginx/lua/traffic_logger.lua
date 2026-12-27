@@ -25,7 +25,7 @@ local function post_traffic(premature, data)
     local httpc = http.new()
     httpc:set_timeout(1000)
 
-    local res, err = httpc:request_uri("http://127.0.0.1:16501/api/traffic", {
+    local res, err = httpc:request_uri("http://127.0.0.1:4001/api/traffic", {
         method = "POST",
         body = cjson.encode(data),
         headers = {

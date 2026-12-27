@@ -22,7 +22,7 @@ class ScannerApiRouteTest(unittest.TestCase):
         self.assertIsNotNone(api_location)
         self.assertRegex(
             api_location.group("body"),
-            r"proxy_pass\s+http://127\.0\.0\.1:21201\s*;",
+            r"proxy_pass\s+http://127\.0\.0\.1:5101\s*;",
         )
         self.assertNotRegex(api_location.group("body"), r"proxy_pass[^;]*/\s*;")
 
