@@ -19,7 +19,10 @@ def server_for(name: str, exact_names: str | None = None) -> str:
 class BrowserRoutesTest(unittest.TestCase):
     def test_main_host_uses_normal_frontend_route_for_sandbox(self):
         main = server_for("hanasand.com", "hanasand.com www.hanasand.com")
-        self.assertIn("proxy_pass http://hanasand_frontend;", main)
+        self.assertIn("set $website_backend hanasand_frontend;", main)
+        self.assertIn("if (-f /run/hanasand-frontend-standby)", main)
+        self.assertIn("set $website_backend 127.0.0.1:3003;", main)
+        self.assertIn("proxy_pass http://$website_backend;", main)
         self.assertNotRegex(main, r"location\s+(?:=\s*)?/(?:sandbox|api/browser)(?:/|\s|\{)")
 
     def test_browser_host_keeps_api_and_redirects_website_paths_to_443(self):

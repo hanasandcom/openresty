@@ -100,7 +100,10 @@ Within each application block, reserve `00` for the frontend, `01` for its API a
 The table lists fixed protocol ports, infrastructure and alternate release slots separately.
 There are 223 unassigned blocks in the interval above.
 
-Website frontend releases select an available port from 3003–3095. A full deployment
+Frontend-only releases temporarily serve the previous image on 3003 while replacing
+3000. The deploy script toggles `/run/hanasand-frontend-standby` in OpenResty
+without reloading workers. If a replacement fails, retry the frontend deployment
+while the standby remains active. A full deployment
 uses 3099 and 3097. Check active upstreams before reusing a slot. The API-only
 handoff bridge uses 3096 so it cannot occupy the full deployment's API port.
 
