@@ -5,7 +5,7 @@ services:
     mem_limit: 14g
     cpus: "6.0"
     ports:
-      - "127.0.0.1:5100:25565"
+      - "127.0.0.1:5000:25565"
     environment:
       EULA: "TRUE"
       TYPE: "MODRINTH"
