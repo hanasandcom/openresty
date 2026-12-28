@@ -25,16 +25,23 @@ local function post_traffic(premature, data)
     local httpc = http.new()
     httpc:set_timeout(1000)
 
-    local res, err = httpc:request_uri("http://127.0.0.1:4001/api/traffic", {
+    local options = {
         method = "POST",
         body = cjson.encode(data),
         headers = {
             ["Content-Type"] = "application/json",
             ["User-Agent"] = "Hanasand Traffic Logger 1.0",
         },
-        ssl_verify = false,
-    })
-
+    }
+    -- Only retry explicit queue refusals. A timed-out write may have committed.
+    local res, err
+    for attempt = 1, 3 do
+        res, err = httpc:request_uri("http://127.0.0.1:4004/api/traffic", options)
+        if not res or res.status ~= 503 or res.headers["Retry-After"] ~= "1" or attempt == 3 then
+            break
+        end
+        ngx.sleep(1 + math.random() * 0.5)
+    end
     if not res then
         ngx.log(ngx.DEBUG, "Traffic logger skipped: ", err)
     elseif res.status >= 400 then

@@ -51,7 +51,7 @@ The registry records assignments and does not enforce them in the kernel.
 | 3700–3799 | Identity | 3700 web, 3701 API, 3703 secondary API, 3704 secondary web |
 | 3800–3899 | Browser API | 3801 |
 | 3900–3999 | Forgejo | 3900 web and API, 3902 PostgreSQL |
-| 4000–4099 | CDN | 4001 combined API and web, 4002 PostgreSQL, 4051 staging |
+| 4000–4099 | CDN | 4001 combined API and web, 4002 PostgreSQL, 4003 release candidate, 4004 local traffic and health routing, 4051 staging |
 | 4100–4199 | Mail ManageSieve | 4191 |
 | 4200–4299 | Internal | 4201 |
 | 4300–4399 | GeoIP | 4301 |
