@@ -16,3 +16,10 @@
 !minecraft/**
 
 /nginx/conf.d/.mail-*-alt
+
+!compose.domains.yml
+!domains/
+!domains/*.go
+!domains/go.mod
+!domains/go.sum
+!domains/Dockerfile

@@ -119,3 +119,13 @@ curl -fsS https://identity.hanasand.com/ready
 ```
 
 The container reads TLS certificates from `/etc/letsencrypt`. Set `LETSENCRYPT_HOST_DIR` and `CERTBOT_CREDENTIALS_HOST_DIR` in `.env` when certificates or DNS credentials live elsewhere. OVH deployments use `docker-compose.ovh.yml` to relay traffic through the encrypted tunnel at `127.0.0.1:18443`.
+
+## Customer HTTPS domains
+
+Start the isolated certificate service with `docker compose -f compose.domains.yml up -d --build application-domains`.
+The service listens only on loopback port 24445. It reads the same authenticated inventory as the stream router.
+The gateway sends verified custom TLS names through its existing PROXY-header stripping listener.
+The service uses ACME TLS-ALPN-01 and keeps keys in the application-certificates volume. Preserve that volume during upgrades.
+Only direct DNS pointing at the gateway is supported. Use the Applications page to add the TXT proof and verify the domain.
+An unavailable inventory closes access after 60 seconds. An unlisted SNI or a mismatched Host header cannot reach a guest.
+To roll back, restore the previous stream route module and reload OpenResty before stopping the certificate service.

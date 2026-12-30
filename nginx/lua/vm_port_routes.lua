@@ -160,6 +160,15 @@ local function refresh(premature)
                 return
             end
             nextTargets[key] = ip .. ":" .. math.floor(port)
+            if route.type == "http" and type(route.domains) == "table" then
+                for _, host in ipairs(route.domains) do
+                    if type(host) == "string" and #host <= 240 and host:match("^[a-z0-9][a-z0-9.%-]*%.[a-z]+$")
+                        and host ~= "pengeflyt.com" and not host:match("%.pengeflyt%.com$")
+                        and host ~= "hanasand.com" and not host:match("%.hanasand%.com$") then
+                        nextTargets["custom:" .. host] = "127.0.0.1:24445"
+                    end
+                end
+            end
             if route.type == "minecraft-java" then
                 nextMinecraftRoutes[hostname] = ip .. ":" .. math.floor(port)
                 if port == 25565 then nextMinecraftRoutes[vmName .. ".hanasand.com"] = ip .. ":25565" end
@@ -188,6 +197,10 @@ end
 
 return {
     resolve = function(hostname, defaultPort, routeType)
+        if routeType == "tls" and type(hostname) == "string" and #hostname <= 240 then
+            local custom = targets:get("custom:" .. hostname:lower())
+            if custom == "127.0.0.1:24445" then return custom end
+        end
         return resolver.resolve(hostname, defaultPort, targets, routeType)
     end,
     updateMcRoute = updateMcRoute,
