@@ -101,3 +101,12 @@ Bedrock address: `np.hanasand.com`, port `443`. Geyser NetherNet handles UDP
 `/v1/join` to loopback TCP 19132. The Name Pending source repository owns
 Geyser, Floodgate, and deployment settings. Player authentication and the
 whitelist remain enabled.
+
+### DNS and routing guard
+
+Run `sh minecraft/install-guard.sh` as hanasand on Inspur with the existing
+user crontab. Every five minutes the guard checks the provider, restores missing
+A and SRV records and checks Java status and pong through local OpenResty.
+It logs to `journalctl -t minecraft-guard`. Conflicting records require review.
+Update the expected descriptions and protocols when changing a server or MOTD.
+Remove the guard line with `crontab -e` before retiring or moving a hostname.
