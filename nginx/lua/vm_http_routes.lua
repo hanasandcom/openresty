@@ -63,6 +63,9 @@ local function refresh(premature)
                 local backend = ip .. ":" .. math.floor(port)
                 nextTargets[key] = backend
                 nextTargets[hostname] = "http://" .. backend
+                if type(route.wakeId) == "string" and route.wakeId:match("^%d+$") then
+                    nextTargets["wake:" .. hostname] = route.wakeId
+                end
             end
         elseif route.type == "tcp" or route.type == "udp" then
             if not resolver.validGamePortRoute(route, vmNames) then
