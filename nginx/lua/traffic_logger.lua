@@ -1,3 +1,5 @@
+pcall(function() require("application_traffic")() end)
+
 if ngx.var.uri == "/api/traffic" then
     return
 end

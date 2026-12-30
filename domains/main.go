@@ -103,13 +103,17 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		p.Out.Header.Set("X-Forwarded-Proto", "https")
 		p.Out.Header.Set("X-Forwarded-Host", name)
 	}}
-	proxy.ServeHTTP(w, r)
+	capture := &responseMetrics{ResponseWriter: w}
+	start := time.Now()
+	proxy.ServeHTTP(capture, r)
+	enqueue(hostEvent(name, addr, capture, start))
 }
 func main() {
 	token := os.Getenv("VM_PORT_ROUTE_TOKEN")
 	if token == "" {
 		log.Fatal("Missing inventory credential")
 	}
+	go sendTraffic(token)
 	go func() {
 		for {
 			if err := syncRoutes(token); err != nil {
