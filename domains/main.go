@@ -79,6 +79,13 @@ func syncRoutes(token string) error {
 	current.Store(&snapshot{index(routes), time.Now().Add(60 * time.Second)})
 	return nil
 }
+
+var guestTransport = &http.Transport{
+	DialContext:           (&net.Dialer{Timeout: 5 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
+	ResponseHeaderTimeout: 60 * time.Second, IdleConnTimeout: 30 * time.Second,
+	MaxIdleConns: 100, MaxConnsPerHost: 128,
+}
+
 func serve(w http.ResponseWriter, r *http.Request) {
 	name := strings.ToLower(r.Host)
 	if h, p, err := net.SplitHostPort(name); err == nil && p == "443" {
@@ -89,7 +96,7 @@ func serve(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Domain unavailable", http.StatusMisdirectedRequest)
 		return
 	}
-	proxy := httputil.ReverseProxy{Rewrite: func(p *httputil.ProxyRequest) {
+	proxy := httputil.ReverseProxy{Transport: guestTransport, Rewrite: func(p *httputil.ProxyRequest) {
 		p.SetURL(&url.URL{Scheme: "http", Host: addr})
 		p.Out.Host = name
 		p.Out.Header.Del("X-Real-IP")
@@ -125,6 +132,6 @@ func main() {
 		}
 		return m.GetCertificate(hello)
 	}
-	srv := http.Server{Addr: "127.0.0.1:24445", Handler: http.HandlerFunc(serve), TLSConfig: cfg, ReadHeaderTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second}
+	srv := http.Server{Addr: "127.0.0.1:24445", Handler: http.HandlerFunc(serve), TLSConfig: cfg, ReadTimeout: 5 * time.Minute, ReadHeaderTimeout: 60 * time.Second, IdleTimeout: 90 * time.Second}
 	log.Fatal(srv.ListenAndServeTLS("", ""))
 }
